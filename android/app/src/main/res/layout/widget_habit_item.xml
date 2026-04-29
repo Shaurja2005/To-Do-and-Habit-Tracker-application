@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp">
+    <TextView android:id="@+id/habit_title" android:layout_width="0dp"
+        android:layout_weight="1" android:layout_height="wrap_content"
+        android:textColor="#1E293B" android:textSize="16sp"/>
+    <!-- Button images simplified as check/close icons if available or text placeholders. In real UI, vector assets or emojis. Leveraging simple ImageView / Button. -->
+    <Button android:id="@+id/habit_btn_check" android:layout_width="40dp" android:layout_height="40dp"
+        android:text="V" android:textColor="#4CAF50" android:background="@android:color/transparent"/>
+    <Button android:id="@+id/habit_btn_cross" android:layout_width="40dp" android:layout_height="40dp"
+        android:text="X" android:textColor="#F44336" android:background="@android:color/transparent"/>
+</LinearLayout>

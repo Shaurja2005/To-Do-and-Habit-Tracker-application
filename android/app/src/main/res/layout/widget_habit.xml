@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#FFFFFF" android:padding="12dp">
+    <TextView android:id="@+id/widget_habit_title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Today's Habits"
+        android:textColor="#1E293B" android:textSize="18sp" android:textStyle="bold"
+        android:paddingBottom="8dp"/>
+    <ListView android:id="@+id/widget_habit_list" android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <TextView android:id="@+id/widget_habit_empty" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:text="All done for today!"
+        android:textColor="#64748B" android:gravity="center" android:visibility="gone"/>
+</LinearLayout>
+
