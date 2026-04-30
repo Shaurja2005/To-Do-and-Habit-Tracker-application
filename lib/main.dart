@@ -7,8 +7,74 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import 'package:home_widget/home_widget.dart';
 
+@pragma('vm:entry-point')
+Future<void> interactiveCallback(Uri? uri) async {
+  if (uri == null) return;
+  
+  if (uri.scheme == 'todoapp') {
+    final host = uri.host;
+    final queryParams = uri.queryParameters;
+    
+    final prefs = await SharedPreferences.getInstance();
+    
+    if (host == 'task_complete') {
+      final categoryId = queryParams['categoryId'];
+      final taskId = queryParams['taskId'];
+      if (categoryId != null && taskId != null) {
+        final catString = prefs.getString('categories');
+        if (catString != null) {
+          final List decoded = jsonDecode(catString);
+          List<Category> categories = decoded.map((c) => Category.fromJson(c)).toList();
+          
+          try {
+            final cat = categories.firstWhere((c) => c.id == categoryId);
+            final task = cat.tasks.firstWhere((t) => t.id == taskId);
+            task.isCompleted = !task.isCompleted;
+            prefs.setString('categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
+            
+            await HomeWidget.saveWidgetData('categories', prefs.getString('categories'));
+            await HomeWidget.updateWidget(name: 'TaskWidgetProvider', iOSName: 'TaskWidgetProvider');
+          } catch(e) {}
+        }
+      }
+    } else if (host == 'habit_update') {
+      final groupId = queryParams['groupId'];
+      final habitId = queryParams['habitId'];
+      final action = queryParams['action'];
+      
+      if (groupId != null && habitId != null && action != null) {
+        final habitsString = prefs.getString('habitGroups');
+        if (habitsString != null) {
+          final List decoded = jsonDecode(habitsString);
+          List<HabitGroup> habitGroups = decoded.map((g) => HabitGroup.fromJson(g)).toList();
+          
+          try {
+            final group = habitGroups.firstWhere((g) => g.id == groupId);
+            final habit = group.habits.firstWhere((h) => h.id == habitId);
+            
+            final today = DateTime.now();
+            final dateStr = DateFormat('yyyy-MM-dd').format(today);
+            
+            if (action == 'tick') {
+              habit.statuses[dateStr] = HabitStatus.completed;
+            } else if (action == 'cross') {
+              habit.statuses[dateStr] = HabitStatus.incomplete;
+            }
+            
+            prefs.setString('habitGroups', jsonEncode(habitGroups.map((g) => g.toJson()).toList()));
+            
+            await HomeWidget.saveWidgetData('habitGroups', prefs.getString('habitGroups'));
+            await HomeWidget.updateWidget(name: 'HabitWidgetProvider', iOSName: 'HabitWidgetProvider');
+          } catch(e) {}
+        }
+      }
+    }
+  }
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  HomeWidget.registerInteractivityCallback(interactiveCallback);
   HomeWidget.setAppGroupId('YOUR_GROUP_ID');
   runApp(
     ChangeNotifierProvider(
@@ -214,18 +280,21 @@ class TodoProvider extends ChangeNotifier {
   }
 
   void _saveData() {
-    final catJson = jsonEncode(categories.map((c) => c.toJson()).toList());
-    final schedJson = jsonEncode(scheduledTasks.map((t) => t.toJson()).toList());
-    final habitsJson = jsonEncode(habitGroups.map((g) => g.toJson()).toList());
-
-    _prefs?.setString('categories', catJson);
-    _prefs?.setString('scheduledTasks', schedJson);
-    _prefs?.setString('habitGroups', habitsJson);
-
-    HomeWidget.saveWidgetData<String>('categories', catJson);
-    HomeWidget.saveWidgetData<String>('habitGroups', habitsJson);
-    HomeWidget.updateWidget(name: 'TaskWidgetProvider');
-    HomeWidget.updateWidget(name: 'HabitWidgetProvider');
+    _prefs?.setString('categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
+    _prefs?.setString('scheduledTasks', jsonEncode(scheduledTasks.map((t) => t.toJson()).toList()));
+    _prefs?.setString('habitGroups', jsonEncode(habitGroups.map((g) => g.toJson()).toList()));
+    
+    HomeWidget.saveWidgetData('categories', _prefs?.getString('categories'));
+    HomeWidget.saveWidgetData('habitGroups', _prefs?.getString('habitGroups'));
+    
+    HomeWidget.updateWidget(
+      name: 'TaskWidgetProvider',
+      iOSName: 'TaskWidgetProvider',
+    );
+    HomeWidget.updateWidget(
+      name: 'HabitWidgetProvider',
+      iOSName: 'HabitWidgetProvider',
+    );
   }
 
   void addCategory(String name) {
@@ -258,6 +327,21 @@ class TodoProvider extends ChangeNotifier {
     final cat = categories.firstWhere((c) => c.id == categoryId);
     final task = cat.tasks.firstWhere((t) => t.id == taskId);
     task.isCompleted = !task.isCompleted;
+    
+    if (task.isCompleted) {
+      Future.delayed(const Duration(seconds: 4), () {
+        try {
+          final currentCat = categories.firstWhere((c) => c.id == categoryId);
+          final currentTask = currentCat.tasks.firstWhere((t) => t.id == taskId);
+          if (currentTask.isCompleted) {
+            removeTaskFromCategory(categoryId, taskId);
+          }
+        } catch (e) {
+          // Ignore if task/category was already manually deleted
+        }
+      });
+    }
+    
     _saveData();
     notifyListeners();
   }
@@ -277,6 +361,20 @@ class TodoProvider extends ChangeNotifier {
   void toggleScheduledTaskCompletion(String taskId) {
     final task = scheduledTasks.firstWhere((t) => t.id == taskId);
     task.isCompleted = !task.isCompleted;
+    
+    if (task.isCompleted) {
+      Future.delayed(const Duration(seconds: 4), () {
+        try {
+          final currentTask = scheduledTasks.firstWhere((t) => t.id == taskId);
+          if (currentTask.isCompleted) {
+            removeScheduledTask(taskId);
+          }
+        } catch (e) {
+          // Ignore if already deleted
+        }
+      });
+    }
+    
     _saveData();
     notifyListeners();
   }
@@ -1086,7 +1184,7 @@ class _HabitGroupDetailScreenState extends State<HabitGroupDetailScreen> {
                                      showDialog(
                                         context: context,
                                         builder: (ctx) => AlertDialog(
-                                           title: const Text('Congratulations! 🎉', style: TextStyle(color: Colors.indigo)),
+                                           title: const Text('Congratulations! ', style: TextStyle(color: Colors.indigo)),
                                            content: const Text('You have successfully completed all your habits on the final day! Great job!', style: TextStyle(fontSize: 16)),
                                            actions: [
                                               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Awesome!'))
@@ -1282,5 +1380,6 @@ class GroupAnalysisScreen extends StatelessWidget {
     );
   }
 }
+
 
 

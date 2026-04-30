@@ -10,5 +10,5 @@
     <TextView android:id="@+id/widget_task_empty" android:layout_width="match_parent"
         android:layout_height="match_parent" android:text="All done!"
         android:textColor="#64748B" android:gravity="center" android:visibility="gone"/>
-</LinearLayout>
+    <TextView android:id="@+id/widget_error_text" android:layout_width="match_parent" android:layout_height="match_parent" android:text="Deleted/Error. Tap to reconfigure." android:gravity="center" android:visibility="gone"/></LinearLayout>
 
