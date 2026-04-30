@@ -50,6 +50,19 @@ class WidgetConfigActivity : Activity() {
             e.printStackTrace()
         }
         val listView = findViewById<ListView>(R.id.config_list_view)
+        val emptyView = findViewById<android.widget.TextView>(R.id.config_empty_view)
+        val configTitle = findViewById<android.widget.TextView>(R.id.config_title)
+
+        if (itemsList.isEmpty()) {
+            listView.visibility = android.view.View.GONE
+            emptyView.visibility = android.view.View.VISIBLE
+            configTitle.visibility = android.view.View.GONE
+        } else {
+            listView.visibility = android.view.View.VISIBLE
+            emptyView.visibility = android.view.View.GONE
+            configTitle.visibility = android.view.View.VISIBLE
+        }
+
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, itemsList.map { it.name })
         listView.adapter = adapter
         listView.setOnItemClickListener { _, _, position, _ ->

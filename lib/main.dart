@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
+import 'package:home_widget/home_widget.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  HomeWidget.setAppGroupId('YOUR_GROUP_ID');
   runApp(
     ChangeNotifierProvider(
       create: (context) => TodoProvider(),
@@ -18,7 +19,7 @@ void main() {
 }
 
 class TodoApp extends StatelessWidget {
-  const TodoApp({Key? key}) : super(key: key);
+  const TodoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -213,9 +214,18 @@ class TodoProvider extends ChangeNotifier {
   }
 
   void _saveData() {
-    _prefs?.setString('categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
-    _prefs?.setString('scheduledTasks', jsonEncode(scheduledTasks.map((t) => t.toJson()).toList()));
-    _prefs?.setString('habitGroups', jsonEncode(habitGroups.map((g) => g.toJson()).toList()));
+    final catJson = jsonEncode(categories.map((c) => c.toJson()).toList());
+    final schedJson = jsonEncode(scheduledTasks.map((t) => t.toJson()).toList());
+    final habitsJson = jsonEncode(habitGroups.map((g) => g.toJson()).toList());
+
+    _prefs?.setString('categories', catJson);
+    _prefs?.setString('scheduledTasks', schedJson);
+    _prefs?.setString('habitGroups', habitsJson);
+
+    HomeWidget.saveWidgetData<String>('categories', catJson);
+    HomeWidget.saveWidgetData<String>('habitGroups', habitsJson);
+    HomeWidget.updateWidget(name: 'TaskWidgetProvider');
+    HomeWidget.updateWidget(name: 'HabitWidgetProvider');
   }
 
   void addCategory(String name) {
@@ -331,7 +341,7 @@ class TodoProvider extends ChangeNotifier {
 }
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key? key}) : super(key: key);
+  const MainScreen({super.key});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -378,7 +388,7 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 class CategoriesScreen extends StatelessWidget {
-  const CategoriesScreen({Key? key}) : super(key: key);
+  const CategoriesScreen({super.key});
 
   void _showAddCategoryDialog(BuildContext context) {
     final controller = TextEditingController();
@@ -468,7 +478,7 @@ class CategoriesScreen extends StatelessWidget {
                           icon: const Icon(Icons.close, size: 20),
                           onPressed: () => provider.removeTaskFromCategory(category.id, task.id),
                         ),
-                      )).toList(),
+                      )),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: AddTaskField(
@@ -486,7 +496,7 @@ class CategoriesScreen extends StatelessWidget {
 
 class AddTaskField extends StatefulWidget {
   final Function(String) onAdd;
-  const AddTaskField({Key? key, required this.onAdd}) : super(key: key);
+  const AddTaskField({super.key, required this.onAdd});
 
   @override
   State<AddTaskField> createState() => _AddTaskFieldState();
@@ -528,7 +538,7 @@ class _AddTaskFieldState extends State<AddTaskField> {
 }
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({Key? key}) : super(key: key);
+  const CalendarScreen({super.key});
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -540,7 +550,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   DateTime? _selectedDay;
 
   @override
-  void initState() {
+  initState() {
     super.initState();
     _selectedDay = _focusedDay;
   }
@@ -716,7 +726,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 }
 
 class HabitsScreen extends StatelessWidget {
-  const HabitsScreen({Key? key}) : super(key: key);
+  const HabitsScreen({super.key});
 
   void _showAddHabitGroupDialog(BuildContext context) {
     final nameController = TextEditingController();
@@ -866,7 +876,7 @@ class HabitsScreen extends StatelessWidget {
 
 class HabitGroupDetailScreen extends StatefulWidget {
   final String groupId;
-  const HabitGroupDetailScreen({Key? key, required this.groupId}) : super(key: key);
+  const HabitGroupDetailScreen({super.key, required this.groupId});
 
   @override
   State<HabitGroupDetailScreen> createState() => _HabitGroupDetailScreenState();
@@ -1123,7 +1133,7 @@ class _HabitGroupDetailScreenState extends State<HabitGroupDetailScreen> {
 
 class GroupAnalysisScreen extends StatelessWidget {
   final HabitGroup group;
-  const GroupAnalysisScreen({Key? key, required this.group}) : super(key: key);
+  const GroupAnalysisScreen({super.key, required this.group});
 
   @override
   Widget build(BuildContext context) {
@@ -1247,7 +1257,7 @@ class GroupAnalysisScreen extends StatelessWidget {
                    ],
                  ),
                );
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -1272,8 +1282,5 @@ class GroupAnalysisScreen extends StatelessWidget {
     );
   }
 }
-
-
-
 
 

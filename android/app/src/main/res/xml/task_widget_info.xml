@@ -2,7 +2,7 @@
     android:minWidth="250dp" android:minHeight="200dp"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_task"
-    android:configure="$PackageName.widget.WidgetConfigActivity"
+    android:configure="com.example.todo_app.widget.WidgetConfigActivity"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"/>
 
