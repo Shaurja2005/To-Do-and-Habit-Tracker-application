@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  widget_deleted.xml
+  Shown by both TaskWidgetProvider and HabitWidgetProvider when the linked
+  category / habit-group has been deleted from the app.
+
+  The entire root is one big tap target (via setOnClickPendingIntent on
+  R.id.widget_deleted_root) that launches WidgetConfigActivity so the user
+  can relink the widget to a surviving category/group.
+
+  Design language: matches the app's bento-box style — #F7F9FC background,
+  #6366F1 accent, 20dp rounded corners via widget_background shape.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_deleted_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp"
+    android:background="@drawable/widget_background">
+
+    <!-- Warning icon using a simple text emoji — no extra drawable asset needed -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⚠️"
+        android:textSize="28sp"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_deleted_title"
+        android:textColor="#1E293B"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_deleted_subtitle"
+        android:textColor="#64748B"
+        android:textSize="11sp"
+        android:gravity="center"
+        android:layout_marginBottom="14dp" />
+
+    <!-- Pill-shaped "Reconfigure" CTA button -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_deleted_cta"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:background="@drawable/widget_btn_accent" />
+
+</LinearLayout>
