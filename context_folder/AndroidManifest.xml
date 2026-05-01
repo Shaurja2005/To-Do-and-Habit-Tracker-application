@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AndroidManifest.xml — WIDGET SECTION ONLY
+  ==========================================
+  Replace the widget-related declarations in your existing manifest with this
+  block.  Everything outside <application> (uses-permission, uses-sdk, etc.)
+  is unchanged and is NOT shown here to avoid accidentally overwriting it.
+
+  KEY CHANGES vs. original
+  ────────────────────────
+  1. WidgetActionReceiver intent-filters use PACKAGE-QUALIFIED action strings.
+     Unqualified custom actions are rejected as implicit broadcasts on API 34+.
+  2. android:exported="true" is set explicitly on every receiver/service/activity
+     that must be reachable from the launcher or system — required since API 31.
+  3. HabitWidgetService and TaskWidgetService declare the BIND_REMOTEVIEWS
+     permission — without it Android silently refuses to bind the RemoteViewsFactory.
+  4. WidgetConfigActivity is given a dialog/translucent theme so the home screen
+     shows behind the category picker (modern widget UX).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.todo_app">
+
+    <!-- ── Permissions ──────────────────────────────────────────────────────── -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Required by home_widget for background isolate wakeups -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application
+        android:label="Todo App"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="true"
+        android:theme="@style/LaunchTheme">
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             TASK WIDGET
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <receiver
+            android:name=".widget.TaskWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/task_widget_info" />
+        </receiver>
+
+        <!--
+          RemoteViewsService for the task list inside the widget.
+          BIND_REMOTEVIEWS permission is MANDATORY — without it the launcher
+          cannot bind to the service and the list stays perpetually empty.
+        -->
+        <service
+            android:name=".widget.TaskWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             HABIT WIDGET
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <receiver
+            android:name=".widget.HabitWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habit_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.HabitWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             SHARED: ACTION RECEIVER
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <!--
+          WidgetActionReceiver handles taps on interactive widget elements
+          (task checkbox, habit ✓/✗ buttons).
+
+          CRITICAL: action strings MUST be package-qualified on API 34+.
+          Using bare strings like "TASK_CLICK" will silently fail.
+        -->
+        <receiver
+            android:name=".widget.WidgetActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.todo_app.TASK_CLICK" />
+                <action android:name="com.example.todo_app.HABIT_CLICK" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             SHARED: CONFIG ACTIVITY
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <!--
+          WidgetConfigActivity is shared by both widget types.
+          android:theme: a translucent/dialog theme so the home screen is
+          visible behind the picker.  Define @style/WidgetConfigTheme in
+          res/values/styles.xml (example below).
+        -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/WidgetConfigTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             home_widget BACKGROUND CALLBACK SERVICE
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <!--
+          HomeWidgetBackgroundService is the bridge that wakes the Flutter
+          background isolate when WidgetActionReceiver fires a URI intent.
+          This entry is required by the home_widget package — if it is missing
+          the Dart callback is NEVER invoked.
+        -->
+        <service
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
+        <!-- ── Your existing MainActivity declaration stays here unchanged ─── -->
+
+    </application>
+</manifest>
+
+<!--
+═══════════════════════════════════════════════════════════════════════════════
+SUPPLEMENTARY: res/values/styles.xml additions
+═══════════════════════════════════════════════════════════════════════════════
+Add this style to your existing styles.xml:
+
+    <style name="WidgetConfigTheme" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowBackground">@color/widget_config_background</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+        <item name="colorPrimary">#6366F1</item>
+    </style>
+
+Add to res/values/colors.xml:
+    <color name="widget_config_background">#F7F9FC</color>
+
+═══════════════════════════════════════════════════════════════════════════════
+SUPPLEMENTARY: res/values/strings.xml additions
+═══════════════════════════════════════════════════════════════════════════════
+    <string name="widget_deleted_title">Category Deleted</string>
+    <string name="widget_deleted_subtitle">This widget\'s data no longer exists.</string>
+    <string name="widget_deleted_cta">Tap to Reconfigure</string>
+    <string name="widget_default_task_title">Tasks</string>
+    <string name="widget_default_habit_title">Today\'s Habits</string>
+    <string name="widget_config_title_tasks">Select a Category</string>
+    <string name="widget_config_title_habits">Select a Habit Group</string>
+    <string name="widget_config_empty_tasks">No categories yet.\nCreate one in the app first.</string>
+    <string name="widget_config_empty_habits">No habit groups yet.\nCreate one in the app first.</string>
+
+═══════════════════════════════════════════════════════════════════════════════
+SUPPLEMENTARY: res/xml/task_widget_info.xml and habit_widget_info.xml
+═══════════════════════════════════════════════════════════════════════════════
+Ensure both files reference the WidgetConfigActivity:
+
+    <appwidget-provider
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        android:configure="com.example.todo_app.widget.WidgetConfigActivity"
+        android:minWidth="250dp"
+        android:minHeight="110dp"
+        android:resizeMode="horizontal|vertical"
+        android:updatePeriodMillis="0"
+        android:widgetCategory="home_screen"
+        android:initialLayout="@layout/widget_task" />
+-->

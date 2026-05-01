@@ -1,1 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?><resources><string name="widget_task_name">Tasks</string><string name="widget_habit_name">Habit Tracker</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_task_name">Tasks</string>
+	<string name="widget_habit_name">Habit Tracker</string>
+	<string name="widget_deleted_title">Category Deleted</string>
+	<string name="widget_deleted_subtitle">This widget's data no longer exists.</string>
+	<string name="widget_deleted_cta">Tap to Reconfigure</string>
+	<string name="widget_default_task_title">Tasks</string>
+	<string name="widget_default_habit_title">Today's Habits</string>
+	<string name="widget_config_title_tasks">Select a Category</string>
+	<string name="widget_config_title_habits">Select a Habit Group</string>
+	<string name="widget_config_empty_tasks">No categories yet.\nCreate one in the app first.</string>
+	<string name="widget_config_empty_habits">No habit groups yet.\nCreate one in the app first.</string>
+</resources>

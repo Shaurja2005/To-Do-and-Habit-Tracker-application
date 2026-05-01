@@ -30,7 +30,7 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-            <receiver android:name=".widget.TaskWidgetProvider" android:exported="true">
+        <receiver android:name=".widget.TaskWidgetProvider" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -42,15 +42,32 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/habit_widget_info" />
         </receiver>
-        <!-- Services for ListView -->
-        <service android:name=".widget.TaskWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" />
-        <service android:name=".widget.HabitWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" />
-        <receiver android:name=".widget.WidgetActionReceiver" android:exported="false"/>
-        <activity android:name=".widget.WidgetConfigActivity" android:exported="true">
+        <service
+            android:name=".widget.TaskWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <service
+            android:name=".widget.HabitWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <receiver android:name=".widget.WidgetActionReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.todo_app.TASK_CLICK" />
+                <action android:name="com.example.todo_app.HABIT_CLICK" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/WidgetConfigTheme">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
+        <service
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

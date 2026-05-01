@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,7 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'package:home_widget/home_widget.dart';
 
 @pragma('vm:entry-point')
-Future<void> interactiveCallback(Uri? uri) async {
+Future<void> widgetBackgroundCallback(Uri? uri) async {
   if (uri == null) return;
   
   if (uri.scheme == 'todoapp') {
@@ -32,8 +33,9 @@ Future<void> interactiveCallback(Uri? uri) async {
             task.isCompleted = !task.isCompleted;
             prefs.setString('categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
             
-            await HomeWidget.saveWidgetData('categories', prefs.getString('categories'));
-            await HomeWidget.updateWidget(name: 'TaskWidgetProvider', iOSName: 'TaskWidgetProvider');
+            await WidgetSyncService.pushCategories(
+              jsonEncode(categories.map((c) => c.toJson()).toList()),
+            );
           } catch(e) {}
         }
       }
@@ -63,8 +65,9 @@ Future<void> interactiveCallback(Uri? uri) async {
             
             prefs.setString('habitGroups', jsonEncode(habitGroups.map((g) => g.toJson()).toList()));
             
-            await HomeWidget.saveWidgetData('habitGroups', prefs.getString('habitGroups'));
-            await HomeWidget.updateWidget(name: 'HabitWidgetProvider', iOSName: 'HabitWidgetProvider');
+            await WidgetSyncService.pushHabitGroups(
+              jsonEncode(habitGroups.map((g) => g.toJson()).toList()),
+            );
           } catch(e) {}
         }
       }
@@ -72,9 +75,30 @@ Future<void> interactiveCallback(Uri? uri) async {
   }
 }
 
-void main() {
+class WidgetSyncService {
+  static const _appId = 'com.example.todo_app';
+
+  static Future<void> pushCategories(String categoriesJson) async {
+    await HomeWidget.saveWidgetData<String>('categories', categoriesJson);
+    await HomeWidget.updateWidget(
+      androidName: 'TaskWidgetProvider',
+      qualifiedAndroidName: '$_appId.widget.TaskWidgetProvider',
+    );
+  }
+
+  static Future<void> pushHabitGroups(String habitGroupsJson) async {
+    await HomeWidget.saveWidgetData<String>('habitGroups', habitGroupsJson);
+    await HomeWidget.updateWidget(
+      androidName: 'HabitWidgetProvider',
+      qualifiedAndroidName: '$_appId.widget.HabitWidgetProvider',
+    );
+  }
+}
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  HomeWidget.registerInteractivityCallback(interactiveCallback);
+
+  await HomeWidget.registerInteractivityCallback(widgetBackgroundCallback);
   HomeWidget.setAppGroupId('YOUR_GROUP_ID');
   runApp(
     ChangeNotifierProvider(
@@ -280,21 +304,15 @@ class TodoProvider extends ChangeNotifier {
   }
 
   void _saveData() {
-    _prefs?.setString('categories', jsonEncode(categories.map((c) => c.toJson()).toList()));
+    final categoriesJson = jsonEncode(categories.map((c) => c.toJson()).toList());
+    final habitGroupsJson = jsonEncode(habitGroups.map((g) => g.toJson()).toList());
+
+    _prefs?.setString('categories', categoriesJson);
     _prefs?.setString('scheduledTasks', jsonEncode(scheduledTasks.map((t) => t.toJson()).toList()));
-    _prefs?.setString('habitGroups', jsonEncode(habitGroups.map((g) => g.toJson()).toList()));
+    _prefs?.setString('habitGroups', habitGroupsJson);
     
-    HomeWidget.saveWidgetData('categories', _prefs?.getString('categories'));
-    HomeWidget.saveWidgetData('habitGroups', _prefs?.getString('habitGroups'));
-    
-    HomeWidget.updateWidget(
-      name: 'TaskWidgetProvider',
-      iOSName: 'TaskWidgetProvider',
-    );
-    HomeWidget.updateWidget(
-      name: 'HabitWidgetProvider',
-      iOSName: 'HabitWidgetProvider',
-    );
+    unawaited(WidgetSyncService.pushCategories(categoriesJson));
+    unawaited(WidgetSyncService.pushHabitGroups(habitGroupsJson));
   }
 
   void addCategory(String name) {
