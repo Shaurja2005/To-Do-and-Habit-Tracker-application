@@ -5,8 +5,21 @@
         android:text="Select item to track:" android:textSize="20sp" android:textStyle="bold" android:textColor="#000000" android:layout_marginBottom="16dp"/>
     <ListView android:id="@+id/config_list_view" android:layout_width="match_parent"
         android:layout_height="match_parent"/>
-    <TextView android:id="@+id/config_empty_view" android:layout_width="match_parent" android:layout_height="match_parent"
+    <TextView android:id="@+id/config_empty_view" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="No Items Found. Please create a category or habit group in the app first."
-        android:gravity="center" android:textColor="#666666" android:textSize="16sp" android:visibility="gone" />
+        android:gravity="center" android:textColor="#666666" android:textSize="16sp" android:visibility="gone"
+        android:layout_marginTop="8dp" android:layout_marginBottom="12dp" />
+    <TextView
+        android:id="@+id/config_open_app_btn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open app"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="10dp"
+        android:background="@drawable/widget_btn_accent"
+        android:layout_gravity="center_horizontal"
+        android:visibility="gone" />
 </LinearLayout>
-
